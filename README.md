@@ -1,5 +1,7 @@
 # polyglot-agent-runtime-rs
 
+**Author:** **NAHIAN AKHTAR** · Senior AI Systems & QA Automation Engineer (New York, NY) · [nahianakhtar.github.io](https://nahianakhtar.github.io/)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-2021%20Edition-orange.svg)](Cargo.toml)
 [![C11 FFI](https://img.shields.io/badge/FFI-ISO%20C11%20--Werror-blue.svg)](https://github.com/nahianakhtar/polyglot-agent-runtime-rs/blob/main/c_src/ring_crc.c)
