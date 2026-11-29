@@ -38,7 +38,10 @@ fn main() {
         .status()
         .unwrap_or_else(|e| panic!("failed to invoke C11 compiler `{cc}`: {e}"));
 
-    assert!(status.success(), "C11 compilation of c_src/ring_crc.c failed");
+    assert!(
+        status.success(),
+        "C11 compilation of c_src/ring_crc.c failed"
+    );
 
     let ar_status = Command::new(&ar)
         .arg("rcs")
@@ -47,7 +50,10 @@ fn main() {
         .status()
         .unwrap_or_else(|e| panic!("failed to invoke archiver `{ar}`: {e}"));
 
-    assert!(ar_status.success(), "static library archive creation failed");
+    assert!(
+        ar_status.success(),
+        "static library archive creation failed"
+    );
 
     println!("cargo:rustc-link-search=native={}", out_dir.display());
     println!("cargo:rustc-link-lib=static=ring_crc");

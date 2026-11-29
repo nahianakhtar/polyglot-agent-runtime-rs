@@ -211,7 +211,9 @@ mod wasm_ring_fallback {
         if hdr.version != RING_VERSION {
             return -5;
         }
-        if (hdr.payload_len as usize) > MAX_PAYLOAD_LEN || (hdr.payload_len as usize) != payload.len() {
+        if (hdr.payload_len as usize) > MAX_PAYLOAD_LEN
+            || (hdr.payload_len as usize) != payload.len()
+        {
             return -3;
         }
         if hdr.reserved.iter().any(|&b| b != 0) {
@@ -795,7 +797,10 @@ pub struct DagNode {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OrchestratorError {
     DuplicateTask(String),
-    MissingDependency { task: String, missing: String },
+    MissingDependency {
+        task: String,
+        missing: String,
+    },
     CycleDetected(Vec<String>),
     CapabilityDenied {
         task: String,
@@ -807,7 +812,9 @@ pub enum OrchestratorError {
         cost_milli: u64,
         retry_after_ns: u64,
     },
-    CircuitOpen { task: String },
+    CircuitOpen {
+        task: String,
+    },
     TaskExhausted {
         task: String,
         attempts: u32,
@@ -1274,7 +1281,8 @@ impl P2Quantile {
                     self.q[i] = qp;
                 } else {
                     let adj = (i as isize + d_sign_i) as usize;
-                    self.q[i] += d_sign * (self.q[adj] - self.q[i]) / ((self.n[adj] - self.n[i]) as f64);
+                    self.q[i] +=
+                        d_sign * (self.q[adj] - self.q[i]) / ((self.n[adj] - self.n[i]) as f64);
                 }
                 self.n[i] += d_sign_i;
             }
@@ -1399,7 +1407,6 @@ impl StreamingQuantileSuite {
         }
     }
 }
-
 
 // ============================================================================
 // WebAssembly (`wasm32-unknown-unknown`) & C-ABI Streaming Quantile Exports
@@ -2031,7 +2038,9 @@ mod tests {
         })
         .unwrap();
 
-        let err = dag.execute(1).expect_err("must reject unauthorized capability");
+        let err = dag
+            .execute(1)
+            .expect_err("must reject unauthorized capability");
         assert_eq!(
             err,
             OrchestratorError::CapabilityDenied {
@@ -2127,7 +2136,10 @@ mod tests {
     fn test_p2_quantile_streaming_accuracy_o1_memory() {
         let mut suite = StreamingQuantileSuite::new();
         let initial_bytes = core::mem::size_of_val(&suite);
-        assert_eq!(initial_bytes, 560, "state footprint must remain exact 560B O(1)");
+        assert_eq!(
+            initial_bytes, 560,
+            "state footprint must remain exact 560B O(1)"
+        );
 
         // Deterministic pseudo-random permutation over [0.0, 1000.0) using golden-ratio Weyl sequence.
         let n = 50_000u64;
@@ -2139,9 +2151,21 @@ mod tests {
         let snap = suite.snapshot();
         assert_eq!(snap.count, n);
         assert_eq!(snap.state_bytes, initial_bytes);
-        assert!((snap.p50 - 500.0).abs() < 5.0, "p50={} out of tolerance", snap.p50);
-        assert!((snap.p95 - 950.0).abs() < 5.0, "p95={} out of tolerance", snap.p95);
-        assert!((snap.p99 - 990.0).abs() < 3.0, "p99={} out of tolerance", snap.p99);
+        assert!(
+            (snap.p50 - 500.0).abs() < 5.0,
+            "p50={} out of tolerance",
+            snap.p50
+        );
+        assert!(
+            (snap.p95 - 950.0).abs() < 5.0,
+            "p95={} out of tolerance",
+            snap.p95
+        );
+        assert!(
+            (snap.p99 - 990.0).abs() < 3.0,
+            "p99={} out of tolerance",
+            snap.p99
+        );
         assert!((snap.mean - 500.0).abs() < 2.0);
     }
 
@@ -2205,7 +2229,10 @@ mod tests {
             assert_eq!(par_p2_suite_p50(core::ptr::null()), 0.0);
             assert_eq!(par_p2_suite_p95(core::ptr::null()), 0.0);
             assert_eq!(par_p2_suite_p99(core::ptr::null()), 0.0);
-            assert_eq!(par_p2_suite_observe_batch(core::ptr::null_mut(), core::ptr::null(), 8), 0);
+            assert_eq!(
+                par_p2_suite_observe_batch(core::ptr::null_mut(), core::ptr::null(), 8),
+                0
+            );
             assert_eq!(par_wasm_crc32c(core::ptr::null(), 16), 0);
             par_p2_suite_observe(core::ptr::null_mut(), 10.0);
             par_p2_suite_reset(core::ptr::null_mut());
@@ -2225,7 +2252,10 @@ mod tests {
             assert_eq!(par_audit_ring_verify_all(core::ptr::null()), -1);
             assert_eq!(par_audit_ring_len(core::ptr::null()), 0);
             assert_eq!(par_audit_ring_total_written(core::ptr::null()), 0);
-            assert_eq!(par_audit_ring_slot_ptr(core::ptr::null(), 0), core::ptr::null());
+            assert_eq!(
+                par_audit_ring_slot_ptr(core::ptr::null(), 0),
+                core::ptr::null()
+            );
             par_audit_ring_free(core::ptr::null_mut());
         }
         assert_eq!(par_bucket_new(0, 1000, 0), core::ptr::null_mut());
@@ -2324,9 +2354,18 @@ mod tests {
             .expect_err("3rd task must hit token bucket limit");
         assert!(matches!(err, OrchestratorError::RateLimited { ref task, .. } if task == "t3"));
         assert_eq!(ring.verify_all(), Ok(3));
-        assert_eq!(ring.read_slot(0).unwrap().flags, AuditDecision::Allowed as u16);
-        assert_eq!(ring.read_slot(1).unwrap().flags, AuditDecision::Allowed as u16);
-        assert_eq!(ring.read_slot(2).unwrap().flags, AuditDecision::DeniedRateLimit as u16);
+        assert_eq!(
+            ring.read_slot(0).unwrap().flags,
+            AuditDecision::Allowed as u16
+        );
+        assert_eq!(
+            ring.read_slot(1).unwrap().flags,
+            AuditDecision::Allowed as u16
+        );
+        assert_eq!(
+            ring.read_slot(2).unwrap().flags,
+            AuditDecision::DeniedRateLimit as u16
+        );
 
         // Verify C-ABI capability audit ring lifecycle & CRC32C tamper detection.
         assert_eq!(par_audit_ring_slot_bytes(), 256);
@@ -2364,7 +2403,10 @@ mod tests {
 
             let slot1_ptr = par_audit_ring_slot_ptr(c_ring, 1);
             assert!(!slot1_ptr.is_null());
-            assert_eq!((*slot1_ptr).header.flags, AuditDecision::DeniedCapability as u16);
+            assert_eq!(
+                (*slot1_ptr).header.flags,
+                AuditDecision::DeniedCapability as u16
+            );
 
             par_audit_ring_free(c_ring);
         }
